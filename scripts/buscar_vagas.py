@@ -681,7 +681,12 @@ def write_github_summary(selected_jobs: list[dict], recipient: str, dry_run: boo
 def main() -> int:
     load_dotenv(ENV_PATH)
 
-    recipient = os.environ.get("RECIPIENT_EMAIL", "henriquebrisola@gmail.com").strip() or "henriquebrisola@gmail.com"
+    recipient = (
+        os.environ.get("RECIPIENT_EMAIL", "").strip()
+        or os.environ.get("SMTP_USER", "").strip()
+    )
+    if not recipient:
+        raise RuntimeError("RECIPIENT_EMAIL (ou SMTP_USER) precisa estar definido.")
     days_back = int(os.environ.get("DAYS_BACK", "30") or "30")
     max_jobs = int(os.environ.get("MAX_JOBS", "15") or "15")
     extra_kw_raw = os.environ.get("EXTRA_KEYWORDS", "").strip()

@@ -6,7 +6,6 @@ on:
       recipient_email:
         description: "E-mail de destino"
         required: true
-        default: "henriquebrisola@gmail.com"
         type: string
       days_back:
         description: "Período de busca (dias)"

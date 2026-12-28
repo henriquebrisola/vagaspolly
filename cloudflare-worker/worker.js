@@ -155,7 +155,7 @@ export default {
         return jsonResponse({ ok: false, error: "JSON inválido no corpo da requisição." }, 400, request, env);
       }
 
-      const recipientEmail = String(body.recipient_email || "henriquebrisola@gmail.com").trim();
+      const recipientEmail = String(body.recipient_email || "").trim();
       const daysBack = ALLOWED_DAYS.has(String(body.days_back)) ? String(body.days_back) : "30";
       const maxJobsNum = Math.min(30, Math.max(5, parseInt(body.max_jobs, 10) || 15));
       const extraKeywords = String(body.extra_keywords || "").trim().slice(0, 200);
