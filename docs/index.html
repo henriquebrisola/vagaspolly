@@ -259,7 +259,7 @@
     let pollTimer = null;
 
     function getWebhookBase() {
-      if (!REFRESH_WEBHOOK_URL || REFRESH_WEBHOOK_URL.includes("__REFRESH_WEBHOOK_URL__")) {
+      if (!REFRESH_WEBHOOK_URL || !REFRESH_WEBHOOK_URL.startsWith("http")) {
         return "";
       }
       return REFRESH_WEBHOOK_URL.trim().replace(/\/+$/, "");

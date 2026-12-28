@@ -44,7 +44,7 @@ jobs:
           url = os.environ.get("REFRESH_WEBHOOK_URL", "").strip().rstrip("/")
           html = p.read_text(encoding="utf-8")
           if url:
-              html = html.replace("__REFRESH_WEBHOOK_URL__", url)
+              html = html.replace("__REFRESH_WEBHOOK_URL__", url, 1)
               print("REFRESH_WEBHOOK_URL injetada com sucesso.")
           else:
               print("::warning::REFRESH_WEBHOOK_URL não está configurada em Variables ou Secrets.")
