@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Busca automatizada de vagas aderentes ao currículo de Pollyana Santana da Silva
+Busca automatizada de vagas (Gupy, Vagas.com e Catho — sem LinkedIn)
+aderentes ao currículo de Pollyana Santana da Silva
 (Engenharia Mecânica | Projetos/CAPEX | Processos Industriais | Qualidade | CFD)
 e envio por e-mail via SMTP.
 """
@@ -13,6 +14,7 @@ import re
 import smtplib
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -32,65 +34,88 @@ HEADERS = {
         "AppleWebKit/537.36 (KHTML, like Gecko) "
         "Chrome/122.0.0.0 Safari/537.36"
     ),
-    "Accept-Language": "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7",
+    "Accept": "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8",
+    "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8",
 }
 
-DEFAULT_SEARCHES = [
-    ("Engenheiro Mecanico Junior", "Jundiaí, São Paulo, Brazil"),
-    ("Engenheiro de Projetos Junior", "Jundiaí, São Paulo, Brazil"),
-    ("Analista de Engenharia Projetos", "Jundiaí, São Paulo, Brazil"),
-    ("Engenheiro CAPEX", "Jundiaí, São Paulo, Brazil"),
-    ("Engenheiro de Processos Junior", "Jundiaí, São Paulo, Brazil"),
-    ("Engenheiro de Qualidade Junior", "Jundiaí, São Paulo, Brazil"),
-    ("Engenheiro Mecanico SolidWorks", "Jundiaí, São Paulo, Brazil"),
-    ("Engenheiro Mecanico Junior", "Campinas, São Paulo, Brazil"),
-    ("Engenheiro de Projetos Junior", "Campinas, São Paulo, Brazil"),
-    ("Engenheiro de Processos Junior", "Campinas, São Paulo, Brazil"),
-    ("Engenheiro CFD", "Brazil"),
-    ("Engenheiro CAE Simulacao", "Brazil"),
-    ("Trainee Engenharia", "São Paulo, Brazil"),
+GUPY_TERMS = [
+    "Engenheiro Mecanico",
+    "Engenharia de Projetos",
+    "Engenheiro de Projetos",
+    "CAPEX",
+    "Engenheiro de Processos",
+    "Analista de Qualidade Junior",
+    "SolidWorks",
+    "CFD",
+    "Elementos Finitos",
+    "Melhoria Continua",
+    "Trainee Engenharia",
+]
+
+VAGAS_COM_SLUGS = [
+    ("engenheiro-mecanico", True),
+    ("engenharia-de-projetos", True),
+    ("engenheiro-de-projetos", True),
+    ("engenheiro-de-processos", True),
+    ("analista-de-qualidade-junior", True),
+    ("engenharia-capex", True),
+    ("cfd", False),
+    ("simulacao-cae", False),
+]
+
+CATHO_QUERIES = [
+    ("engenheiro-mecanico", "jundiai-sp"),
+    ("engenheiro-de-projetos", "jundiai-sp"),
+    ("engenheiro-de-processos", "jundiai-sp"),
+    ("analista-de-qualidade-junior", "jundiai-sp"),
+    ("engenheiro-mecanico", "campinas-sp"),
+    ("engenheiro-de-projetos", "campinas-sp"),
+    ("engenheiro-de-processos", "campinas-sp"),
+    ("engenheiro-mecanico-junior", "sao-paulo-sp"),
 ]
 
 JUNDIAI_CAMPINAS_CITIES = [
-    "jundiaí", "jundiai", "louveira", "vinhedo", "itupeva", "cajamar",
-    "várzea paulista", "varzea paulista", "campo limpo", "itatiba", "cabreúva",
-    "cabreuva", "campinas", "valinhos", "indaiatuba", "hortolândia",
-    "hortolandia", "sumaré", "sumare", "jaguariúna", "jaguariuna",
-    "paulínia", "paulinia", "americana", "sorocaba", "porto feliz",
-    "salto", "itu", "atibaia", "bragança paulista",
+    "jundiai", "louveira", "vinhedo", "itupeva", "cajamar",
+    "varzea paulista", "campo limpo", "itatiba", "cabreuva",
+    "campinas", "valinhos", "indaiatuba", "hortolandia",
+    "sumare", "jaguariuna", "paulinia", "americana",
+    "sorocaba", "porto feliz", "salto", "itu", "atibaia",
+    "braganca paulista", "santa barbara", "monte mor",
 ]
 
 SP_METRO_CITIES = [
-    "são paulo", "sao paulo", "barueri", "osasco", "guarulhos",
-    "diadema", "santo andré", "são bernardo", "são caetano", "cotia",
-    "alphaville", "taboão", "santana de parnaíba",
+    "sao paulo", "barueri", "osasco", "guarulhos", "diadema",
+    "santo andre", "sao bernardo", "sao caetano", "cotia",
+    "alphaville", "taboao", "santana de parnaiba", "maua", "suzano",
 ]
 
 EXCLUDE_TITLE_WORDS = [
-    "estágio", "estagio", "estagiári", "estagiari", "aprendiz",
-    "sênior", "senior", " sr", "sr.", "gerente", "coordenador", "diretor",
-    "líder", "lider", "supervisor", "especialista", "head ", "manager",
-    "lead ", "principal", "técnico", "tecnico", "técnica", "tecnica",
-    "operador", "auxiliar", "civil", "software", "dados", "data ",
-    "elétric", "eletric", "automação", "automacao", "segurança do trabalho",
+    "estagio", "estagiari", "aprendiz", "jovem aprendiz",
+    "senior", " sr", "sr.", "gerente", "coordenador", "diretor",
+    "lider", "supervisor", "especialista", "head ", "manager",
+    "lead ", "principal", "tecnico", "tecnica", "operador", "auxiliar",
+    "civil", "software", "dados", "data ", "eletric", "automacao",
     "seguranca do trabalho", "agronom", "florestal", "ambiental",
-    "computação", "computacao", "redes", "cloud", "devops", "qa ",
-    "frontend", "backend", "fullstack", "vendas", "comercial", "vendedor",
-    "financeiro", "contábil", "fiscal", "rh ", "marketing", "compras",
-    "suprimentos", "arquitet", "predial", "obras", "estrutural", "saneamento",
-    "pavimentos", "rodoviár", "geotec", "enferm", "médic", "farmac",
-    "químic", "quimic", "soldador", "torneiro", "usinagem",
-    "mecânico de manutenção", "mecanico de manutencao", "eletromecânico",
-    "eletricista", "encarregado", "inspetor", "desenhista", "cadista",
-    "pleno/sênior", "pl/sr", "assistente administrativo",
+    "computacao", "redes", "cloud", "devops", "qa ", "frontend",
+    "backend", "fullstack", "vendas", "comercial", "vendedor",
+    "financeiro", "contabil", "fiscal", "rh ", "marketing", "compras",
+    "suprimentos", "arquitet", "predial", "obras", "estrutural",
+    "saneamento", "pavimentos", "rodoviar", "geotec", "enferm", "medic",
+    "farmac", "quimic", "soldador", "torneiro", "usinagem",
+    "mecanico de manutencao", "eletromecanico", "eletricista",
+    "encarregado", "inspetor", "desenhista", "cadista",
+    "pleno/senior", "pl/sr", "assistente administrativo", "banco de talentos",
+    "consultor sap", "telemarketing", "motorista", "recepcionista",
+    "professor", "docente", "pessoa com deficiencia", "exclusiva pcd",
+    "vaga pcd", "(pcd)", " pcd",
 ]
 
 INCLUDE_TITLE_HINTS = [
-    "mecânic", "mecanic", "projeto", "processo", "qualidade", "engenhari",
+    "mecanic", "projeto", "processo", "qualidade", "engenhari",
     "engenheir", "capex", "cfd", "cae", "simula", "trainee", "manufatura",
-    "produção", "producao", "melhoria", "industrial", "produto", "p&d",
-    "r&d", "mechanical", "project", "process", "quality", "manufacturing",
-    "aplicação", "aplicacao",
+    "producao", "melhoria", "industrial", "produto", "p&d", "r&d",
+    "mechanical", "project", "process", "quality", "manufacturing",
+    "aplicacao", "projetista",
 ]
 
 SKILL_HIGHLIGHTS = [
@@ -109,15 +134,15 @@ SKILL_HIGHLIGHTS = [
     ("5w2h", 9, "5W2H"),
     ("causa raiz", 9, "Análise de Causa Raiz"),
     ("auditoria", 8, "Auditorias Internas"),
-    ("não conformidade", 8, "Não Conformidades"),
+    ("nao conformidade", 8, "Não Conformidades"),
     ("cpk", 10, "Cp/Cpk"),
-    ("melhoria contínua", 8, "Melhoria Contínua"),
-    ("engenharia mecânica", 12, "Eng. Mecânica"),
+    ("melhoria continua", 8, "Melhoria Contínua"),
+    ("engenharia mecanica", 12, "Eng. Mecânica"),
     ("mechanical engineering", 12, "Eng. Mecânica"),
     ("sap", 6, "SAP"),
     ("python", 7, "Python"),
     ("matlab", 7, "MATLAB"),
-    ("inglês intermediário", 8, "Inglês Intermediário"),
+    ("ingles intermediario", 8, "Inglês Intermediário"),
 ]
 
 
@@ -132,15 +157,26 @@ def load_dotenv(path: Path) -> None:
         os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 
 
-def fetch_url(url: str, retries: int = 3) -> str:
+def normalize(text: str) -> str:
+    nfkd = unicodedata.normalize("NFKD", text or "")
+    return "".join(c for c in nfkd if not unicodedata.combining(c)).lower()
+
+
+def clean_html(text: str) -> str:
+    text = re.sub(r"<[^>]+>", " ", text or "")
+    text = html.unescape(text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def fetch_url(url: str, retries: int = 2) -> str:
     delay = 1.5
     for attempt in range(retries):
         req = urllib.request.Request(url, headers=HEADERS)
         try:
-            with urllib.request.urlopen(req, timeout=20) as resp:
+            with urllib.request.urlopen(req, timeout=18) as resp:
                 return resp.read().decode("utf-8", errors="ignore")
         except urllib.error.HTTPError as e:
-            if e.code == 429 and attempt < retries - 1:
+            if e.code in (429, 500, 502, 503, 504) and attempt < retries - 1:
                 time.sleep(delay)
                 delay *= 2
                 continue
@@ -154,187 +190,329 @@ def fetch_url(url: str, retries: int = 3) -> str:
     return ""
 
 
-def clean_html(text: str, preserve_newlines: bool = False) -> str:
-    if preserve_newlines:
-        text = re.sub(r"<br\s*/?>", "\n", text)
-        text = re.sub(r"</p>|</li>|</div>", "\n", text)
-    text = re.sub(r"<[^>]+>", " ", text)
-    text = html.unescape(text)
-    if preserve_newlines:
-        text = re.sub(r"[ \t]+", " ", text)
-        text = re.sub(r"\n\s*\n+", "\n", text)
-    else:
-        text = re.sub(r"\s+", " ", text)
-    return text.strip()
+def parse_relative_date_br(text: str) -> str:
+    """Converte textos como 'Há 5 dias', 'Hoje', 'Ontem', 'Publicada em 21/12' para YYYY-MM-DD."""
+    t = normalize(text)
+    today = datetime.date.today()
+    if "hoje" in t or "agora" in t or "hora" in t:
+        return today.isoformat()
+    if "ontem" in t:
+        return (today - datetime.timedelta(days=1)).isoformat()
+    m_days = re.search(r"(\d+)\s*dia", t)
+    if m_days:
+        return (today - datetime.timedelta(days=int(m_days.group(1)))).isoformat()
+    m_dm = re.search(r"(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?", t)
+    if m_dm:
+        day, month = int(m_dm.group(1)), int(m_dm.group(2))
+        year = int(m_dm.group(3)) if m_dm.group(3) else today.year
+        if year < 100:
+            year += 2000
+        try:
+            dt = datetime.date(year, month, day)
+            if dt > today + datetime.timedelta(days=2) and not m_dm.group(3):
+                dt = datetime.date(year - 1, month, day)
+            return dt.isoformat()
+        except ValueError:
+            pass
+    return ""
 
 
-def search_linkedin_jobs(days_back: int, extra_keywords: list[str]) -> list[dict]:
-    searches = list(DEFAULT_SEARCHES)
-    for kw in extra_keywords:
-        kw = kw.strip()
-        if kw:
-            searches.append((kw, "Jundiaí, São Paulo, Brazil"))
-            searches.append((kw, "São Paulo, Brazil"))
+def extract_gupy_jobs_from_html(page_html: str) -> list[dict]:
+    """Extrai objetos JSON de vagas embutidos no SSR do portal.gupy.io."""
+    # Next.js App Router escapa aspas dentro de self.__next_f.push([...])
+    unescaped = page_html.replace('\\"', '"').replace("\\/", "/")
+    decoder = json.JSONDecoder()
+    results = []
+    seen_ids = set()
 
-    seconds = max(1, days_back) * 86400
-    jobs: dict[str, dict] = {}
+    for m in re.finditer(r'\{"id":\d+,"name":"', unescaped):
+        start = m.start()
+        try:
+            obj, _ = decoder.raw_decode(unescaped, start)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(obj, dict) or "jobUrl" not in obj:
+            continue
+        jid = str(obj.get("id", ""))
+        if not jid or jid in seen_ids:
+            continue
+        seen_ids.add(jid)
 
-    for kw, loc in searches:
-        params = urllib.parse.urlencode(
+        city = (obj.get("city") or "").strip()
+        state = (obj.get("state") or "").strip()
+        location = f"{city}, {state}" if city and state else (city or state or "Brasil")
+
+        wp = (obj.get("workplaceType") or "").lower()
+        work_mode = {"on-site": "Presencial", "hybrid": "Híbrido", "remote": "Remoto"}.get(wp, "")
+
+        pub = (obj.get("publishedDate") or "")[:10]
+        desc = clean_html(obj.get("description") or "")
+
+        results.append(
             {
-                "keywords": kw,
-                "location": loc,
-                "f_TPR": f"r{seconds}",
-                "start": 0,
+                "source": "Gupy",
+                "title": (obj.get("name") or "").strip(),
+                "company": (obj.get("careerPageName") or "Empresa via Gupy").strip(),
+                "location": location,
+                "work_mode": work_mode,
+                "date_iso": pub,
+                "url": (obj.get("jobUrl") or "").split("?")[0],
+                "description": desc,
             }
         )
-        url = (
-            "https://www.linkedin.com/jobs-guest/jobs/api/"
-            f"seeMoreJobPostings/search?{params}"
-        )
+    return results
+
+
+def search_gupy(extra_keywords: list[str]) -> list[dict]:
+    terms = list(GUPY_TERMS) + [k for k in extra_keywords if k]
+    collected: dict[str, dict] = {}
+    for term in terms:
+        url = f"https://portal.gupy.io/job-search/term={urllib.parse.quote(term)}"
         try:
-            body = fetch_url(url)
+            page_html = fetch_url(url)
+            for job in extract_gupy_jobs_from_html(page_html):
+                if job["url"] and job["url"] not in collected:
+                    collected[job["url"]] = job
         except Exception as e:
-            print(f"[WARN] Falha na busca ({kw} | {loc}): {e}", file=sys.stderr)
-            time.sleep(1.0)
+            print(f"[WARN] Gupy ({term}): {e}", file=sys.stderr)
+        time.sleep(0.6)
+    return list(collected.values())
+
+
+def search_vagas_com(extra_keywords: list[str]) -> list[dict]:
+    slugs = list(VAGAS_COM_SLUGS)
+    for kw in extra_keywords:
+        slug = re.sub(r"[^a-z0-9]+", "-", normalize(kw)).strip("-")
+        if slug:
+            slugs.append((slug, True))
+
+    collected: dict[str, dict] = {}
+    for slug, _sp_only in slugs:
+        url = f"https://www.vagas.com.br/vagas-de-{slug}?ordenar_por=mais_recentes"
+        try:
+            page_html = fetch_url(url)
+        except Exception as e:
+            print(f"[WARN] Vagas.com ({slug}): {e}", file=sys.stderr)
             continue
 
-        cards = re.findall(r"<li[^>]*>(.*?)</li>", body, re.S)
-        for card in cards:
-            m_id = re.search(r'data-entity-urn="urn:li:jobPosting:(\d+)"', card)
-            if not m_id:
+        items = re.findall(r'<li class="vaga[^"]*"[^>]*>(.*?)</li>', page_html, re.S)
+        for item in items:
+            m_link = re.search(
+                r'<a[^>]*class="link-detalhes-vaga"[^>]*href="([^"]+)"[^>]*>(.*?)</a>',
+                item,
+                re.S,
+            )
+            if not m_link:
                 continue
-            jid = m_id.group(1)
-            if jid in jobs:
+            href = m_link.group(1).strip()
+            full_url = f"https://www.vagas.com.br{href}" if href.startswith("/") else href
+            if full_url in collected:
                 continue
 
-            m_title = re.search(
-                r'class="base-search-card__title[^"]*"[^>]*>(.*?)</h3>', card, re.S
-            )
-            m_company = re.search(
-                r'class="base-search-card__subtitle[^"]*"[^>]*>(.*?)</h4>', card, re.S
-            )
-            m_loc = re.search(
-                r'class="job-search-card__location[^"]*"[^>]*>(.*?)</span>', card, re.S
-            )
-            m_date = re.search(
-                r'<time[^>]*datetime="([^"]+)"[^>]*>(.*?)</time>', card, re.S
-            )
+            title = clean_html(m_link.group(2))
+            m_comp = re.search(r'<span class="emprVaga"[^>]*>(.*?)</span>', item, re.S)
+            m_level = re.search(r'<span class="nivelVaga"[^>]*>(.*?)</span>', item, re.S)
+            m_desc = re.search(r'<div class="detalhes"[^>]*>\s*<p[^>]*>(.*?)</p>', item, re.S)
+            m_loc = re.search(r'<div class="vaga-local"[^>]*>(.*?)<div class="tooltip-place"', item, re.S)
+            if not m_loc:
+                m_loc = re.search(r'<span class="vaga-local"[^>]*>(.*?)</span>', item, re.S)
+            if not m_loc:
+                m_loc = re.search(r'<div class="vaga-local"[^>]*>(.*?)</div>', item, re.S)
+            m_date = re.search(r'<span class="data-publicacao"[^>]*>(.*?)</span>', item, re.S)
 
-            jobs[jid] = {
-                "id": jid,
-                "title": clean_html(m_title.group(1)) if m_title else "",
-                "company": clean_html(m_company.group(1)) if m_company else "",
-                "location": clean_html(m_loc.group(1)) if m_loc else "",
-                "date_iso": m_date.group(1) if m_date else "",
-                "date_txt": clean_html(m_date.group(2)) if m_date else "",
-                "url": f"https://www.linkedin.com/jobs/view/{jid}/",
+            company = clean_html(m_comp.group(1)) if m_comp else "Empresa via Vagas.com"
+            level = clean_html(m_level.group(1)) if m_level else ""
+            desc = clean_html(m_desc.group(1)) if m_desc else ""
+            location = clean_html(m_loc.group(1)) if m_loc else "São Paulo, SP"
+            date_txt = clean_html(m_date.group(1)) if m_date else ""
+
+            work_mode = ""
+            loc_n = normalize(location + " " + desc)
+            if "home office" in loc_n or "remoto" in loc_n:
+                work_mode = "Remoto"
+            elif "hibrido" in loc_n:
+                work_mode = "Híbrido"
+
+            if level and normalize(level) in ("supervisao/coordenacao", "gerencia", "diretoria", "estagio", "ensino medio", "auxiliar/operacional"):
+                continue
+
+            collected[full_url] = {
+                "source": "Vagas.com",
+                "title": title,
+                "company": company,
+                "location": location,
+                "work_mode": work_mode,
+                "date_iso": parse_relative_date_br(date_txt),
+                "url": full_url,
+                "description": (f"[{level}] " if level else "") + desc,
             }
-        time.sleep(0.7)
+        time.sleep(0.5)
 
-    return list(jobs.values())
+    return list(collected.values())
+
+
+def search_catho(extra_keywords: list[str]) -> list[dict]:
+    queries = list(CATHO_QUERIES)
+    for kw in extra_keywords:
+        slug = re.sub(r"[^a-z0-9]+", "-", normalize(kw)).strip("-")
+        if slug:
+            queries.append((slug, "jundiai-sp"))
+            queries.append((slug, "campinas-sp"))
+
+    collected: dict[str, dict] = {}
+    for slug, city_slug in queries:
+        url = f"https://www.catho.com.br/vagas/{slug}/{city_slug}/"
+        try:
+            page_html = fetch_url(url)
+        except Exception as e:
+            print(f"[WARN] Catho ({slug}/{city_slug}): {e}", file=sys.stderr)
+            continue
+
+        articles = re.findall(r"<article[^>]*>(.*?)</article>", page_html, re.S)
+        for art in articles:
+            m_link = re.search(
+                r'<h2[^>]*class="title_offer"[^>]*>\s*<a[^>]*href="([^"]+)"[^>]*>(.*?)</a>',
+                art,
+                re.S,
+            )
+            if not m_link:
+                continue
+            href = m_link.group(1).strip()
+            full_url = f"https://www.catho.com.br{href}" if href.startswith("/") else href
+            if full_url in collected:
+                continue
+
+            title = clean_html(m_link.group(2))
+            m_comp = re.search(r'<p class="mb-2"[^>]*>\s*<span[^>]*>(.*?)</span>', art, re.S)
+            m_loc = re.search(r'i_job_location[^>]*></span>(.*?)</p>', art, re.S)
+            m_date = re.search(r'<span class="tag[^"]*"[^>]*>(.*?)</span>', art, re.S)
+            m_desc = re.search(r'<p class="[^"]*description[^"]*"[^>]*>(.*?)</p>', art, re.S)
+
+            company = clean_html(m_comp.group(1)) if m_comp else "Empresa confidencial (Catho)"
+            loc_raw = clean_html(m_loc.group(1)) if m_loc else city_slug.replace("-", " ").title()
+            loc_clean = re.sub(r"^\d+\s*vagas?\s*[-–]\s*", "", loc_raw, flags=re.I).strip()
+            if loc_clean and "sp" not in normalize(loc_clean) and city_slug.endswith("-sp"):
+                loc_clean = f"{loc_clean}, SP"
+
+            date_txt = clean_html(m_date.group(1)) if m_date else ""
+            desc = clean_html(m_desc.group(1)) if m_desc else ""
+
+            collected[full_url] = {
+                "source": "Catho",
+                "title": title,
+                "company": company,
+                "location": loc_clean or "São Paulo, SP",
+                "work_mode": "",
+                "date_iso": parse_relative_date_br(date_txt),
+                "url": full_url,
+                "description": desc,
+            }
+        time.sleep(0.5)
+
+    return list(collected.values())
 
 
 def is_jundiai_region(location: str) -> bool:
-    loc_l = location.lower()
-    return any(c in loc_l for c in JUNDIAI_CAMPINAS_CITIES)
+    loc_n = normalize(location)
+    return any(c in loc_n for c in JUNDIAI_CAMPINAS_CITIES)
 
 
-def initial_score(job: dict) -> int:
-    tl = job["title"].lower()
-    locl = job["location"].lower()
+def score_and_filter(raw_jobs: list[dict], days_back: int) -> list[dict]:
+    cutoff = (datetime.date.today() - datetime.timedelta(days=max(1, days_back))).isoformat()
+    seen_sig = set()
+    scored = []
 
-    if any(ex in tl for ex in EXCLUDE_TITLE_WORDS):
-        return -1
-    if not any(inc in tl for inc in INCLUDE_TITLE_HINTS):
-        return -1
+    for job in raw_jobs:
+        title_n = normalize(job["title"])
+        loc_n = normalize(job["location"])
+        desc_n = normalize(job.get("description", ""))
 
-    score = 0
-    if any(c in locl for c in ["jundiaí", "jundiai", "louveira", "vinhedo", "itupeva", "cajamar", "várzea paulista", "campo limpo", "itatiba", "cabreúva"]):
-        score += 35
-    elif is_jundiai_region(locl):
-        score += 25
-    elif any(c in locl for c in SP_METRO_CITIES):
-        score += 15
-    elif "remoto" in locl or "remote" in locl or "brazil" in locl or "brasil" in locl:
-        score += 10
-    else:
-        score += 4
+        if not title_n:
+            continue
+        if any(ex in title_n for ex in EXCLUDE_TITLE_WORDS):
+            continue
+        if not any(inc in title_n for inc in INCLUDE_TITLE_HINTS):
+            continue
 
-    if any(w in tl for w in ["júnior", "junior", " jr", "jr.", "trainee", " i ", " i-", "associate", "entry"]):
-        score += 24
-    elif "pleno" in tl or " ii" in tl:
-        score += 4
-    else:
-        score += 12
+        # Date filter (if date was parsed)
+        if job.get("date_iso") and len(job["date_iso"]) == 10 and job["date_iso"] < cutoff:
+            continue
 
-    if any(w in tl for w in ["mecânic", "mecanic", "mechanical"]):
-        score += 20
-    if any(w in tl for w in ["projeto", "project", "capex"]):
-        score += 18
-    if any(w in tl for w in ["cfd", "cae", "simula"]):
-        score += 22
-    if any(w in tl for w in ["processo", "process", "manufatura", "melhoria"]):
-        score += 15
-    if any(w in tl for w in ["qualidade", "quality"]):
-        score += 14
-    if "trainee" in tl:
-        score += 14
+        # Deduplicate across portals by (normalized title, company)
+        sig = (re.sub(r"[^a-z0-9]", "", title_n)[:40], re.sub(r"[^a-z0-9]", "", normalize(job["company"]))[:25])
+        if sig in seen_sig:
+            continue
+        seen_sig.add(sig)
 
-    return score
+        score = 0
+        is_remote = normalize(job.get("work_mode", "")) == "remoto" or "remoto" in loc_n or "home office" in loc_n
+        is_sp = ("sao paulo" in loc_n) or bool(re.search(r"[/,\-\s]sp\b", loc_n))
 
+        if any(c in loc_n for c in ["jundiai", "louveira", "vinhedo", "itupeva", "cajamar", "varzea paulista", "campo limpo", "itatiba", "cabreuva"]):
+            score += 38
+        elif is_jundiai_region(loc_n):
+            score += 28
+        elif any(c in loc_n for c in SP_METRO_CITIES):
+            score += 18
+        elif is_remote:
+            score += 20
+        elif is_sp:
+            score += 10
+        else:
+            # Keep non-SP only if strongly CFD/OpenFOAM/CAE related
+            if any(k in title_n or k in desc_n for k in ("cfd", "openfoam", "elementos finitos", "hypermesh")):
+                score += 12
+            else:
+                continue
 
-def enrich_and_rescore(candidates: list[dict]) -> list[dict]:
-    enriched = []
-    for job in candidates:
-        url = f"https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/{job['id']}"
-        desc = ""
-        try:
-            body = fetch_url(url, retries=2)
-            m_desc = re.search(
-                r'class="show-more-less-html__markup[^"]*"[^>]*>(.*?)</div>',
-                body,
-                re.S,
-            )
-            if m_desc:
-                desc = clean_html(m_desc.group(1), preserve_newlines=True)
-        except Exception as e:
-            print(f"[WARN] Falha ao detalhar vaga {job['id']}: {e}", file=sys.stderr)
+        # Level fit
+        if any(w in title_n for w in ["junior", " jr", "jr.", "trainee", " i ", " i-", "associate", "recem"]):
+            score += 24
+        elif "pleno" in title_n or " ii" in title_n:
+            score += 6
+        else:
+            score += 12
 
-        desc_l = desc.lower()
-        # Filter out clearly mismatched roles discovered in description
-        if desc_l:
-            if any(bad in desc_l for bad in ["infraestrutura rodoviária", "ensino médio completo;\n", "superior completo em eng. metalúrgica, eng. materiais ou eng. química"]):
-                if "mecânica" not in desc_l and "mecanica" not in desc_l:
-                    time.sleep(0.8)
-                    continue
+        # Domain fit
+        if any(w in title_n for w in ["mecanic", "mechanical"]):
+            score += 20
+        if any(w in title_n for w in ["projeto", "project", "capex"]):
+            score += 18
+        if any(w in title_n for w in ["cfd", "cae", "simula"]):
+            score += 22
+        if any(w in title_n for w in ["processo", "process", "manufatura", "melhoria"]):
+            score += 15
+        if any(w in title_n for w in ["qualidade", "quality"]):
+            score += 14
+        if "trainee" in title_n:
+            score += 14
 
         matched_skills = []
-        bonus = 0
+        skill_bonus = 0
+        combined = f"{title_n} {desc_n}"
         for kw, pts, label in SKILL_HIGHLIGHTS:
-            if kw in desc_l or kw in job["title"].lower():
-                bonus += pts
+            if len(kw) <= 4:
+                found = bool(re.search(rf"\b{re.escape(kw)}\b", combined))
+            else:
+                found = kw in combined
+            if found:
+                skill_bonus += pts
                 if label not in matched_skills:
                     matched_skills.append(label)
 
-        work_mode = ""
-        if "híbrido" in desc_l or "hibrido" in desc_l or "hybrid" in desc_l:
-            work_mode = "Híbrido"
-        elif "remoto" in desc_l or "remote" in desc_l or "home office" in desc_l:
-            work_mode = "Remoto"
-        elif "presencial" in desc_l:
-            work_mode = "Presencial"
+        score += min(skill_bonus, 55)
 
-        job_copy = dict(job)
-        job_copy["score"] = job["score"] + min(bonus, 60)
-        job_copy["skills"] = matched_skills[:6]
-        job_copy["work_mode"] = work_mode
-        job_copy["snippet"] = (desc[:260].replace("\n", " ").strip() + "...") if len(desc) > 260 else desc.replace("\n", " ").strip()
-        enriched.append(job_copy)
-        time.sleep(0.9)
+        desc_raw = job.get("description", "").strip()
+        snippet = (desc_raw[:260] + "...") if len(desc_raw) > 260 else desc_raw
 
-    enriched.sort(key=lambda x: (x["score"], x["date_iso"]), reverse=True)
-    return enriched
+        item = dict(job)
+        item["score"] = score
+        item["skills"] = matched_skills[:6]
+        item["snippet"] = snippet
+        scored.append(item)
+
+    scored.sort(key=lambda x: (x["score"], x.get("date_iso", "")), reverse=True)
+    return scored
 
 
 def format_date_br(date_iso: str) -> str:
@@ -352,8 +530,16 @@ def build_email_content(selected_jobs: list[dict], days_back: int) -> tuple[str,
     region_jobs = [j for j in selected_jobs if is_jundiai_region(j["location"])]
     other_jobs = [j for j in selected_jobs if not is_jundiai_region(j["location"])]
 
+    source_colors = {
+        "Gupy": ("#0ea5e9", "#f0f9ff"),
+        "Vagas.com": ("#7c3aed", "#f5f3ff"),
+        "Catho": ("#d97706", "#fffbeb"),
+    }
+
     def render_card(idx: int, j: dict) -> str:
-        mode_badge = f" &bull; {j['work_mode']}" if j.get("work_mode") else ""
+        src = j.get("source", "Portal")
+        fg, bg = source_colors.get(src, ("#334155", "#f1f5f9"))
+        mode_badge = f" &bull; {html.escape(j['work_mode'])}" if j.get("work_mode") else ""
         skills_html = ""
         if j.get("skills"):
             pills = "".join(
@@ -370,15 +556,16 @@ def build_email_content(selected_jobs: list[dict], days_back: int) -> tuple[str,
         <div style="border:1px solid #e2e8f0;border-radius:8px;padding:14px 16px;margin-bottom:12px;background:#ffffff;">
           <div style="font-size:15px;font-weight:700;color:#1e3a8a;margin-bottom:4px;">
             {idx}. <a href="{j['url']}" style="color:#1e3a8a;text-decoration:none;">{html.escape(j['title'])}</a> — {html.escape(j['company'])}
+            <span style="display:inline-block;margin-left:6px;background:{bg};color:{fg};border:1px solid {fg}44;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:600;vertical-align:middle;">{html.escape(src)}</span>
           </div>
           <div style="font-size:12.5px;color:#475569;margin-bottom:6px;">
             <strong>Local:</strong> {html.escape(j['location'])}{mode_badge} &nbsp;|&nbsp;
-            <strong>Publicada:</strong> {format_date_br(j['date_iso'])}
+            <strong>Publicada:</strong> {format_date_br(j.get('date_iso', ''))}
           </div>
           {skills_html}
           {snippet_html}
           <div style="font-size:13px;">
-            <a href="{j['url']}" style="color:#2563eb;font-weight:600;">Ver vaga no LinkedIn &rarr;</a>
+            <a href="{j['url']}" style="color:#2563eb;font-weight:600;">Ver vaga em {html.escape(src)} &rarr;</a>
           </div>
         </div>
         """
@@ -395,7 +582,7 @@ def build_email_content(selected_jobs: list[dict], days_back: int) -> tuple[str,
         title_num = "2" if region_jobs else "1"
         cards = "".join(render_card(i, j) for i, j in enumerate(other_jobs, counter))
         sections_html.append(
-            f'<h3 style="color:#1e3a8a;margin-top:22px;margin-bottom:12px;">{title_num}. São Paulo, Grande SP, Interior e Simulação (CFD / CAE)</h3>{cards}'
+            f'<h3 style="color:#1e3a8a;margin-top:22px;margin-bottom:12px;">{title_num}. São Paulo, Grande SP, Interior e Remoto (Projetos / Qualidade / CFD)</h3>{cards}'
         )
 
     if not selected_jobs:
@@ -412,7 +599,8 @@ def build_email_content(selected_jobs: list[dict], days_back: int) -> tuple[str,
         </h2>
         <div style="background:#eff6ff;border-left:4px solid #2563eb;padding:12px 16px;border-radius:4px;margin-bottom:20px;font-size:13.5px;line-height:1.5;">
           <strong>Perfil-base:</strong> Engenheira Mecânica (UFLA) &bull; Jundiaí - SP<br>
-          <strong>Áreas:</strong> Engenharia de Projetos/CAPEX (JDE Peet's), Qualidade/Auditoria Interna (Magneti Marelli), Processos Industriais e Simulação CFD (OpenFOAM, Salome, HyperMesh, SolidWorks, SAP, Python, MATLAB).
+          <strong>Áreas:</strong> Engenharia de Projetos/CAPEX (JDE Peet's), Qualidade/Auditoria Interna (Magneti Marelli), Processos Industriais e Simulação CFD (OpenFOAM, Salome, HyperMesh, SolidWorks, SAP, Python, MATLAB).<br>
+          <strong>Fontes consultadas:</strong> Gupy, Vagas.com e Catho.
         </div>
         {"".join(sections_html)}
         <hr style="border:none;border-top:1px solid #e2e8f0;margin:24px 0 12px 0;">
@@ -426,13 +614,13 @@ def build_email_content(selected_jobs: list[dict], days_back: int) -> tuple[str,
 
     text_lines = [
         "CURADORIA DE VAGAS — POLLYANA SANTANA DA SILVA",
-        f"Executado em {now_str} | Últimos {days_back} dias | {len(selected_jobs)} vagas selecionadas",
+        f"Fontes: Gupy, Vagas.com e Catho | Executado em {now_str} | Últimos {days_back} dias | {len(selected_jobs)} vagas",
         "",
     ]
     for idx, j in enumerate(selected_jobs, 1):
         skills = ", ".join(j.get("skills", []))
         text_lines.append(
-            f"{idx}. {j['title']} — {j['company']} ({j['location']} | {format_date_br(j['date_iso'])})"
+            f"{idx}. [{j['source']}] {j['title']} — {j['company']} ({j['location']} | {format_date_br(j.get('date_iso', ''))})"
         )
         if skills:
             text_lines.append(f"   Match: {skills}")
@@ -476,15 +664,16 @@ def write_github_summary(selected_jobs: list[dict], recipient: str, dry_run: boo
         return
     lines = [
         "## Curadoria de Vagas — Pollyana Santana da Silva",
+        "- **Fontes:** Gupy, Vagas.com e Catho",
         f"- **Vagas selecionadas:** {len(selected_jobs)}",
         f"- **Destinatário:** `{recipient}` ({'Dry-run (não enviado)' if dry_run else 'E-mail enviado'})",
         "",
-        "| # | Cargo | Empresa | Local | Publicação | Link |",
-        "|---|-------|---------|-------|------------|------|",
+        "| # | Fonte | Cargo | Empresa | Local | Publicação | Link |",
+        "|---|-------|-------|---------|-------|------------|------|",
     ]
     for i, j in enumerate(selected_jobs, 1):
         lines.append(
-            f"| {i} | {j['title']} | {j['company']} | {j['location']} | {format_date_br(j['date_iso'])} | [Abrir]({j['url']}) |"
+            f"| {i} | {j['source']} | {j['title']} | {j['company']} | {j['location']} | {format_date_br(j.get('date_iso', ''))} | [Abrir]({j['url']}) |"
         )
     Path(summary_path).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -499,23 +688,18 @@ def main() -> int:
     extra_keywords = [k.strip() for k in extra_kw_raw.split(",") if k.strip()] if extra_kw_raw else []
     dry_run = os.environ.get("DRY_RUN", "false").strip().lower() in ("1", "true", "yes", "sim")
 
-    print(f"Iniciando busca de vagas (últimos {days_back} dias, máx. {max_jobs}, destino: {recipient})...")
-    raw_jobs = search_linkedin_jobs(days_back=days_back, extra_keywords=extra_keywords)
-    print(f"Total de vagas coletadas: {len(raw_jobs)}")
+    print(f"Iniciando busca em Gupy, Vagas.com e Catho (últimos {days_back} dias, máx. {max_jobs})...")
+    gupy_jobs = search_gupy(extra_keywords)
+    print(f"  - Gupy: {len(gupy_jobs)} vagas coletadas")
+    vagas_jobs = search_vagas_com(extra_keywords)
+    print(f"  - Vagas.com: {len(vagas_jobs)} vagas coletadas")
+    catho_jobs = search_catho(extra_keywords)
+    print(f"  - Catho: {len(catho_jobs)} vagas coletadas")
 
-    scored = []
-    for j in raw_jobs:
-        s = initial_score(j)
-        if s >= 0:
-            j["score"] = s
-            scored.append(j)
-    scored.sort(key=lambda x: (x["score"], x["date_iso"]), reverse=True)
-    print(f"Vagas pré-filtradas: {len(scored)}")
-
-    top_pool = scored[: min(len(scored), max_jobs + 10)]
-    enriched = enrich_and_rescore(top_pool)
-    selected = enriched[:max_jobs]
-    print(f"Vagas selecionadas após análise detalhada: {len(selected)}")
+    all_jobs = gupy_jobs + vagas_jobs + catho_jobs
+    ranked = score_and_filter(all_jobs, days_back=days_back)
+    selected = ranked[:max_jobs]
+    print(f"Total após filtro e ranqueamento: {len(ranked)} | Selecionadas: {len(selected)}")
 
     text_body, html_body = build_email_content(selected, days_back=days_back)
     write_github_summary(selected, recipient=recipient, dry_run=dry_run)
@@ -526,7 +710,7 @@ def main() -> int:
     else:
         subject = (
             f"Vagas para Pollyana ({len(selected)} selecionadas) — "
-            "Engenharia Mecânica / Projetos / Processos / CFD"
+            "Gupy, Vagas.com e Catho"
         )
         send_email(subject, text_body, html_body, recipient)
         print(f"E-mail enviado com sucesso para {recipient}!")

@@ -1,6 +1,6 @@
 # Vagas Polly
 
-Automação em Python + GitHub Actions + GitHub Pages para buscar vagas aderentes ao currículo de **Pollyana Santana da Silva** (Engenharia Mecânica, Projetos/CAPEX, Processos Industriais, Qualidade e Simulação CFD) e enviar a curadoria por e-mail via SMTP.
+Automação em Python + GitHub Actions + GitHub Pages para buscar vagas em **Gupy, Vagas.com e Catho** (sem LinkedIn) aderentes ao currículo de **Pollyana Santana da Silva** (Engenharia Mecânica, Projetos/CAPEX, Processos Industriais, Qualidade e Simulação CFD) e enviar a curadoria por e-mail via SMTP.
 
 ## Painel Web (GitHub Pages)
 Acesse o painel para disparar a busca manualmente e acompanhar as execuções em tempo real:
