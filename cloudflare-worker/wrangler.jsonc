@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "vagaspolly-trigger",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-27",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    "GITHUB_OWNER": "henriquebrisola",
+    "GITHUB_REPO": "vagaspolly",
+    "WORKFLOW_FILE": "buscar-vagas.yml",
+    "GITHUB_REF": "main",
+    "ALLOWED_ORIGIN": "https://henriquebrisola.github.io"
+  }
+}

@@ -30,10 +30,7 @@
       padding: 32px 16px 64px;
     }
 
-    .container {
-      max-width: 780px;
-      margin: 0 auto;
-    }
+    .container { max-width: 780px; margin: 0 auto; }
 
     header {
       margin-bottom: 24px;
@@ -44,17 +41,8 @@
       flex-wrap: wrap;
     }
 
-    h1 {
-      margin: 0 0 6px;
-      font-size: 1.75rem;
-      letter-spacing: -0.02em;
-    }
-
-    .subtitle {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
+    h1 { margin: 0 0 6px; font-size: 1.75rem; letter-spacing: -0.02em; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 0.95rem; }
 
     .repo-link {
       color: #93c5fd;
@@ -66,7 +54,6 @@
       background: rgba(17, 24, 39, 0.7);
       transition: border-color 0.15s;
     }
-
     .repo-link:hover { border-color: var(--primary); }
 
     .card {
@@ -88,32 +75,43 @@
       gap: 8px;
     }
 
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-
-    @media (max-width: 620px) {
-      .grid { grid-template-columns: 1fr; }
-    }
-
-    .field {
+    .tabs {
       display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
     }
 
+    .tab {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: var(--primary);
+      color: #dbeafe;
+    }
+
+    .mode-panel { display: none; }
+    .mode-panel.active { display: block; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 620px) { .grid { grid-template-columns: 1fr; } }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
     .field.full { grid-column: 1 / -1; }
 
-    label {
-      font-size: 0.85rem;
-      color: #cbd5e1;
-      font-weight: 500;
-    }
+    label { font-size: 0.85rem; color: #cbd5e1; font-weight: 500; }
 
     input[type="text"],
+    input[type="url"],
     input[type="email"],
     input[type="password"],
     input[type="number"],
@@ -129,16 +127,9 @@
       transition: border-color 0.15s;
     }
 
-    input:focus, select:focus {
-      border-color: var(--primary);
-    }
+    input:focus, select:focus { border-color: var(--primary); }
 
-    .hint {
-      font-size: 0.78rem;
-      color: var(--muted);
-      line-height: 1.45;
-    }
-
+    .hint { font-size: 0.78rem; color: var(--muted); line-height: 1.45; }
     .hint code {
       background: rgba(148, 163, 184, 0.15);
       padding: 1px 5px;
@@ -156,12 +147,7 @@
       cursor: pointer;
     }
 
-    .actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
 
     button {
       border: none;
@@ -173,29 +159,11 @@
       transition: background 0.15s, opacity 0.15s;
     }
 
-    button:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--primary-hover);
-    }
-
-    .btn-secondary {
-      background: var(--surface-2);
-      color: #e2e8f0;
-      border: 1px solid var(--border);
-    }
-
-    .btn-secondary:hover:not(:disabled) {
-      border-color: #64748b;
-    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface-2); color: #e2e8f0; border: 1px solid var(--border); }
+    .btn-secondary:hover:not(:disabled) { border-color: #64748b; }
 
     .status-box {
       display: none;
@@ -213,12 +181,7 @@
     .status-box.error { border-color: rgba(239, 68, 68, 0.5); background: rgba(127, 29, 29, 0.25); }
     .status-box.info { border-color: rgba(59, 130, 246, 0.5); background: rgba(30, 58, 138, 0.25); }
 
-    .run-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
+    .run-list { display: flex; flex-direction: column; gap: 10px; }
     .run-item {
       display: flex;
       justify-content: space-between;
@@ -231,26 +194,13 @@
       flex-wrap: wrap;
     }
 
-    .run-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .run-title {
-      font-size: 0.9rem;
-      font-weight: 600;
-    }
-
-    .run-sub {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
+    .run-meta { display: flex; flex-direction: column; gap: 3px; }
+    .run-title { font-size: 0.9rem; font-weight: 600; }
+    .run-sub { font-size: 0.78rem; color: var(--muted); }
 
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 0.76rem;
@@ -264,26 +214,12 @@
     .badge.running { background: rgba(245, 158, 11, 0.16); color: #fde68a; }
     .badge.neutral { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
 
-    .run-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .run-right a {
-      color: #93c5fd;
-      font-size: 0.82rem;
-      text-decoration: none;
-    }
-
+    .run-right { display: flex; align-items: center; gap: 10px; }
+    .run-right a { color: #93c5fd; font-size: 0.82rem; text-decoration: none; }
     .run-right a:hover { text-decoration: underline; }
 
-    .token-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .token-row input { flex: 1; }
+    .row-inline { display: flex; gap: 8px; }
+    .row-inline input { flex: 1; }
   </style>
 </head>
 <body>
@@ -299,22 +235,43 @@
     </header>
 
     <section class="card">
-      <h2>1. Autenticação GitHub</h2>
-      <div class="field">
-        <label for="token">Personal Access Token (Fine-grained PAT)</label>
-        <div class="token-row">
-          <input id="token" type="password" placeholder="github_pat_..." autocomplete="off" />
-          <button type="button" class="btn-secondary" id="clearTokenBtn">Limpar</button>
+      <h2>1. Conexão</h2>
+      <div class="tabs">
+        <button type="button" class="tab active" data-mode="worker">Cloudflare Worker (Recomendado)</button>
+        <button type="button" class="tab" data-mode="pat">GitHub PAT Direto</button>
+      </div>
+
+      <div id="panel-worker" class="mode-panel active">
+        <div class="field">
+          <label for="workerUrl">URL do Cloudflare Worker</label>
+          <input id="workerUrl" type="url" placeholder="https://vagaspolly-trigger.SEU-SUBDOMINIO.workers.dev" />
+          <div class="hint">
+            O código do Worker está em <code>cloudflare-worker/worker.js</code>. O <code>GITHUB_TOKEN</code> fica salvo de forma segura nos Secrets da Cloudflare (nunca exposto no navegador).
+          </div>
         </div>
-        <label class="checkbox-row">
-          <input type="checkbox" id="rememberToken" checked />
-          Salvar token apenas neste navegador (<code>localStorage</code>)
-        </label>
-        <div class="hint">
-          O token é enviado exclusivamente para <code>api.github.com</code> para disparar o workflow.
-          Crie um Fine-grained PAT em
-          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:#93c5fd;">GitHub Settings</a>
-          com acesso ao repositório <code>henriquebrisola/vagaspolly</code> e permissão <code>Actions: Read and write</code>.
+        <div class="field">
+          <label for="triggerKey">Chave de acesso do Worker (opcional — <code>TRIGGER_KEY</code>)</label>
+          <div class="row-inline">
+            <input id="triggerKey" type="password" placeholder="Preencha apenas se configurou TRIGGER_KEY no Worker" autocomplete="off" />
+            <button type="button" class="btn-secondary" id="clearWorkerBtn">Limpar</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="panel-pat" class="mode-panel">
+        <div class="field">
+          <label for="token">Personal Access Token (Fine-grained PAT)</label>
+          <div class="row-inline">
+            <input id="token" type="password" placeholder="github_pat_..." autocomplete="off" />
+            <button type="button" class="btn-secondary" id="clearTokenBtn">Limpar</button>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="rememberToken" checked />
+            Salvar token apenas neste navegador (<code>localStorage</code>)
+          </label>
+          <div class="hint">
+            Permissão necessária no PAT: <code>Actions: Read and write</code> em <code>henriquebrisola/vagaspolly</code>.
+          </div>
         </div>
       </div>
     </section>
@@ -380,8 +337,23 @@
     const REPO = "vagaspolly";
     const WORKFLOW_FILE = "buscar-vagas.yml";
     const REF = "main";
-    const TOKEN_KEY = "vagaspolly_gh_token";
 
+    const KEYS = {
+      mode: "vagaspolly_mode",
+      workerUrl: "vagaspolly_worker_url",
+      triggerKey: "vagaspolly_trigger_key",
+      token: "vagaspolly_gh_token"
+    };
+
+    const tabs = document.querySelectorAll(".tab");
+    const panels = {
+      worker: document.getElementById("panel-worker"),
+      pat: document.getElementById("panel-pat")
+    };
+
+    const workerUrlInput = document.getElementById("workerUrl");
+    const triggerKeyInput = document.getElementById("triggerKey");
+    const clearWorkerBtn = document.getElementById("clearWorkerBtn");
     const tokenInput = document.getElementById("token");
     const rememberToken = document.getElementById("rememberToken");
     const clearTokenBtn = document.getElementById("clearTokenBtn");
@@ -392,35 +364,40 @@
     const runList = document.getElementById("runList");
     const lastUpdated = document.getElementById("lastUpdated");
 
+    let activeMode = localStorage.getItem(KEYS.mode) || "worker";
     let pollTimer = null;
 
-    // Carregar token salvo
-    const savedToken = localStorage.getItem(TOKEN_KEY);
-    if (savedToken) {
-      tokenInput.value = savedToken;
+    function setMode(mode) {
+      activeMode = mode;
+      localStorage.setItem(KEYS.mode, mode);
+      tabs.forEach((t) => t.classList.toggle("active", t.dataset.mode === mode));
+      Object.entries(panels).forEach(([k, el]) => el.classList.toggle("active", k === mode));
     }
+
+    tabs.forEach((t) => t.addEventListener("click", () => setMode(t.dataset.mode)));
+    setMode(activeMode);
+
+    workerUrlInput.value = localStorage.getItem(KEYS.workerUrl) || "";
+    triggerKeyInput.value = localStorage.getItem(KEYS.triggerKey) || "";
+    tokenInput.value = localStorage.getItem(KEYS.token) || "";
+
+    clearWorkerBtn.addEventListener("click", () => {
+      workerUrlInput.value = "";
+      triggerKeyInput.value = "";
+      localStorage.removeItem(KEYS.workerUrl);
+      localStorage.removeItem(KEYS.triggerKey);
+      showStatus("Configuração do Worker limpa deste navegador.", "info");
+    });
 
     clearTokenBtn.addEventListener("click", () => {
       tokenInput.value = "";
-      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(KEYS.token);
       showStatus("Token removido deste navegador.", "info");
     });
 
     function showStatus(message, type = "info") {
       statusBox.className = `status-box show ${type}`;
       statusBox.innerHTML = message;
-    }
-
-    function getHeaders(includeAuth = true) {
-      const headers = {
-        "Accept": "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28"
-      };
-      const tok = tokenInput.value.trim();
-      if (includeAuth && tok) {
-        headers["Authorization"] = `Bearer ${tok}`;
-      }
-      return headers;
     }
 
     function badgeInfo(run) {
@@ -448,11 +425,24 @@
 
     async function fetchRuns() {
       try {
-        const url = `https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/${WORKFLOW_FILE}/runs?per_page=6`;
-        const resp = await fetch(url, { headers: getHeaders(true) });
-        if (!resp.ok) {
-          throw new Error(`HTTP ${resp.status}`);
+        const wUrl = workerUrlInput.value.trim().replace(/\/+$/, "");
+        let resp;
+        if (activeMode === "worker" && wUrl) {
+          resp = await fetch(`${wUrl}/runs`);
+        } else {
+          const headers = {
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28"
+          };
+          const tok = tokenInput.value.trim();
+          if (tok) headers["Authorization"] = `Bearer ${tok}`;
+          resp = await fetch(
+            `https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/${WORKFLOW_FILE}/runs?per_page=6`,
+            { headers }
+          );
         }
+
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const data = await resp.json();
         const runs = data.workflow_runs || [];
         lastUpdated.textContent = `Atualizado às ${new Date().toLocaleTimeString("pt-BR")}`;
@@ -477,7 +467,6 @@
             </div>
           `;
         }).join("");
-
         return runs;
       } catch (err) {
         runList.innerHTML = `<div class="hint">Não foi possível carregar o histórico (${err.message}).</div>`;
@@ -515,75 +504,88 @@
 
     dispatchForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const tok = tokenInput.value.trim();
-      if (!tok) {
-        showStatus("Informe seu Personal Access Token do GitHub antes de executar o workflow.", "error");
-        tokenInput.focus();
-        return;
-      }
 
-      if (rememberToken.checked) {
-        localStorage.setItem(TOKEN_KEY, tok);
-      } else {
-        localStorage.removeItem(TOKEN_KEY);
-      }
+      const inputs = {
+        recipient_email: document.getElementById("recipientEmail").value.trim(),
+        days_back: document.getElementById("daysBack").value,
+        max_jobs: String(document.getElementById("maxJobs").value || "15"),
+        extra_keywords: document.getElementById("extraKeywords").value.trim(),
+        dry_run: document.getElementById("dryRun").checked
+      };
 
       runBtn.disabled = true;
       showStatus("Disparando workflow no GitHub Actions...", "info");
 
-      const payload = {
-        ref: REF,
-        inputs: {
-          recipient_email: document.getElementById("recipientEmail").value.trim(),
-          days_back: document.getElementById("daysBack").value,
-          max_jobs: String(document.getElementById("maxJobs").value || "15"),
-          extra_keywords: document.getElementById("extraKeywords").value.trim(),
-          dry_run: document.getElementById("dryRun").checked
-        }
-      };
-
       try {
-        const url = `https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/${WORKFLOW_FILE}/dispatches`;
-        const resp = await fetch(url, {
-          method: "POST",
-          headers: {
-            ...getHeaders(true),
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(payload)
-        });
+        if (activeMode === "worker") {
+          const wUrl = workerUrlInput.value.trim().replace(/\/+$/, "");
+          if (!wUrl) {
+            showStatus("Informe a URL do seu Cloudflare Worker antes de executar.", "error");
+            workerUrlInput.focus();
+            runBtn.disabled = false;
+            return;
+          }
+          localStorage.setItem(KEYS.workerUrl, wUrl);
+          const tKey = triggerKeyInput.value.trim();
+          if (tKey) localStorage.setItem(KEYS.triggerKey, tKey);
+          else localStorage.removeItem(KEYS.triggerKey);
 
-        if (resp.status === 204) {
-          showStatus(
-            "Workflow disparado com sucesso! Acompanhando o status automaticamente abaixo...",
-            "success"
-          );
-          setTimeout(() => {
-            fetchRuns();
-            startPolling();
-          }, 2500);
+          const headers = { "Content-Type": "application/json" };
+          if (tKey) headers["X-Trigger-Key"] = tKey;
+
+          const resp = await fetch(`${wUrl}/dispatch`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify(inputs)
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (resp.ok && data.ok) {
+            showStatus("Workflow disparado via Cloudflare Worker! Acompanhando o status abaixo...", "success");
+            setTimeout(() => { fetchRuns(); startPolling(); }, 2500);
+          } else {
+            showStatus(`Erro no Worker (HTTP ${resp.status}): ${data.error || "verifique os logs do Worker."}`, "error");
+          }
         } else {
-          const errText = await resp.text();
-          let detail = `HTTP ${resp.status}`;
-          try {
-            const parsed = JSON.parse(errText);
-            if (parsed.message) detail += ` — ${parsed.message}`;
-          } catch {}
-          showStatus(
-            `Falha ao disparar o workflow (${detail}). Verifique se o token possui permissão <code>Actions: Read and write</code> no repositório <code>${OWNER}/${REPO}</code>.`,
-            "error"
+          const tok = tokenInput.value.trim();
+          if (!tok) {
+            showStatus("Informe seu Personal Access Token do GitHub antes de executar.", "error");
+            tokenInput.focus();
+            runBtn.disabled = false;
+            return;
+          }
+          if (rememberToken.checked) localStorage.setItem(KEYS.token, tok);
+          else localStorage.removeItem(KEYS.token);
+
+          const resp = await fetch(
+            `https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/${WORKFLOW_FILE}/dispatches`,
+            {
+              method: "POST",
+              headers: {
+                "Accept": "application/vnd.github+json",
+                "X-GitHub-Api-Version": "2022-11-28",
+                "Authorization": `Bearer ${tok}`,
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({ ref: REF, inputs })
+            }
           );
+
+          if (resp.status === 204) {
+            showStatus("Workflow disparado com sucesso! Acompanhando o status abaixo...", "success");
+            setTimeout(() => { fetchRuns(); startPolling(); }, 2500);
+          } else {
+            const errText = await resp.text();
+            showStatus(`Falha ao disparar (HTTP ${resp.status}): ${errText.slice(0, 200)}`, "error");
+          }
         }
       } catch (err) {
-        showStatus(`Erro de rede ao contatar o GitHub: ${err.message}`, "error");
+        showStatus(`Erro de rede: ${err.message}`, "error");
       } finally {
         runBtn.disabled = false;
       }
     });
 
     refreshBtn.addEventListener("click", fetchRuns);
-
-    // Carregar execuções ao abrir a página
     fetchRuns();
   </script>
 </body>
