@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vagas Polly — Painel de Execução</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1f2937;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 32px 16px 64px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .repo-link {
+      color: #93c5fd;
+      text-decoration: none;
+      font-size: 0.875rem;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(17, 24, 39, 0.7);
+      transition: border-color 0.15s;
+    }
+
+    .repo-link:hover { border-color: var(--primary); }
+
+    .card {
+      background: rgba(17, 24, 39, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 620px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .hint code {
+      background: rgba(148, 163, 184, 0.15);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #e2e8f0;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      margin-top: 4px;
+      cursor: pointer;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    button {
+      border: none;
+      border-radius: 9px;
+      padding: 11px 18px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: #64748b;
+    }
+
+    .status-box {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.8);
+    }
+
+    .status-box.show { display: block; }
+    .status-box.success { border-color: rgba(34, 197, 94, 0.5); background: rgba(20, 83, 45, 0.25); }
+    .status-box.error { border-color: rgba(239, 68, 68, 0.5); background: rgba(127, 29, 29, 0.25); }
+    .status-box.info { border-color: rgba(59, 130, 246, 0.5); background: rgba(30, 58, 138, 0.25); }
+
+    .run-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .run-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(31, 41, 55, 0.65);
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      flex-wrap: wrap;
+    }
+
+    .run-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .run-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .run-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge.success { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .badge.failure { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+    .badge.running { background: rgba(245, 158, 11, 0.16); color: #fde68a; }
+    .badge.neutral { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+
+    .run-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .run-right a {
+      color: #93c5fd;
+      font-size: 0.82rem;
+      text-decoration: none;
+    }
+
+    .run-right a:hover { text-decoration: underline; }
+
+    .token-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .token-row input { flex: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Vagas Polly — Painel de Execução</h1>
+        <p class="subtitle">Disparo manual do workflow de busca de vagas (Eng. Mecânica / Projetos / Processos / CFD) e envio por e-mail.</p>
+      </div>
+      <a class="repo-link" href="https://github.com/henriquebrisola/vagaspolly/actions" target="_blank" rel="noopener">
+        Ver no GitHub Actions &rarr;
+      </a>
+    </header>
+
+    <section class="card">
+      <h2>1. Autenticação GitHub</h2>
+      <div class="field">
+        <label for="token">Personal Access Token (Fine-grained PAT)</label>
+        <div class="token-row">
+          <input id="token" type="password" placeholder="github_pat_..." autocomplete="off" />
+          <button type="button" class="btn-secondary" id="clearTokenBtn">Limpar</button>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="rememberToken" checked />
+          Salvar token apenas neste navegador (<code>localStorage</code>)
+        </label>
+        <div class="hint">
+          O token é enviado exclusivamente para <code>api.github.com</code> para disparar o workflow.
+          Crie um Fine-grained PAT em
+          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:#93c5fd;">GitHub Settings</a>
+          com acesso ao repositório <code>henriquebrisola/vagaspolly</code> e permissão <code>Actions: Read and write</code>.
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Parâmetros da Busca</h2>
+      <form id="dispatchForm">
+        <div class="grid">
+          <div class="field">
+            <label for="recipientEmail">E-mail de destino</label>
+            <input id="recipientEmail" type="email" value="henriquebrisola@gmail.com" required />
+          </div>
+
+          <div class="field">
+            <label for="daysBack">Período das vagas</label>
+            <select id="daysBack">
+              <option value="7">Últimos 7 dias</option>
+              <option value="15">Últimos 15 dias</option>
+              <option value="30" selected>Últimos 30 dias</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="maxJobs">Máximo de vagas no e-mail</label>
+            <input id="maxJobs" type="number" min="5" max="30" value="15" required />
+          </div>
+
+          <div class="field">
+            <label for="extraKeywords">Palavras-chave extras (opcional)</label>
+            <input id="extraKeywords" type="text" placeholder="Ex: Ansys, Lean, Manufatura" />
+          </div>
+
+          <div class="field full">
+            <label class="checkbox-row">
+              <input type="checkbox" id="dryRun" />
+              Modo teste (<code>dry_run</code>): executa a busca e exibe o resumo no GitHub Actions sem enviar e-mail
+            </label>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn-primary" id="runBtn">Executar Busca e Enviar E-mail</button>
+          <button type="button" class="btn-secondary" id="refreshBtn">Atualizar Histórico</button>
+        </div>
+      </form>
+
+      <div id="statusBox" class="status-box"></div>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span>3. Execuções Recentes</span>
+        <span id="lastUpdated" style="font-size:0.78rem;color:var(--muted);font-weight:400;"></span>
+      </h2>
+      <div id="runList" class="run-list">
+        <div class="hint">Carregando execuções do workflow...</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const OWNER = "henriquebrisola";
+    const REPO = "vagaspolly";
+    const WORKFLOW_FILE = "buscar-vagas.yml";
+    const REF = "main";
+    const TOKEN_KEY = "vagaspolly_gh_token";
+
+    const tokenInput = document.getElementById("token");
+    const rememberToken = document.getElementById("rememberToken");
+    const clearTokenBtn = document.getElementById("clearTokenBtn");
+    const dispatchForm = document.getElementById("dispatchForm");
+    const runBtn = document.getElementById("runBtn");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const statusBox = document.getElementById("statusBox");
+    const runList = document.getElementById("runList");
+    const lastUpdated = document.getElementById("lastUpdated");
+
+    let pollTimer = null;
+
+    // Carregar token salvo
+    const savedToken = localStorage.getItem(TOKEN_KEY);
+    if (savedToken) {
+      tokenInput.value = savedToken;
+    }
+
+    clearTokenBtn.addEventListener("click", () => {
+      tokenInput.value = "";
+      localStorage.removeItem(TOKEN_KEY);
+      showStatus("Token removido deste navegador.", "info");
+    });
+
+    function showStatus(message, type = "info") {
+      statusBox.className = `status-box show ${type}`;
+      statusBox.innerHTML = message;
+    }
+
+    function getHeaders(includeAuth = true) {
+      const headers = {
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28"
+      };
+      const tok = tokenInput.value.trim();
+      if (includeAuth && tok) {
+        headers["Authorization"] = `Bearer ${tok}`;
+      }
+      return headers;
+    }
+
+    function badgeInfo(run) {
+      if (run.status === "completed") {
+        if (run.conclusion === "success") return { cls: "success", label: "Concluído" };
+        if (run.conclusion === "failure") return { cls: "failure", label: "Falhou" };
+        if (run.conclusion === "cancelled") return { cls: "neutral", label: "Cancelado" };
+        return { cls: "neutral", label: run.conclusion || "Finalizado" };
+      }
+      if (run.status === "in_progress") return { cls: "running", label: "Executando..." };
+      if (run.status === "queued") return { cls: "running", label: "Na fila..." };
+      return { cls: "neutral", label: run.status };
+    }
+
+    function formatDate(iso) {
+      try {
+        return new Date(iso).toLocaleString("pt-BR", {
+          day: "2-digit", month: "2-digit", year: "numeric",
+          hour: "2-digit", minute: "2-digit"
+        });
+      } catch {
+        return iso;
+      }
+    }
+
+    async function fetchRuns() {
+      try {
+        const url = `https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/${WORKFLOW_FILE}/runs?per_page=6`;
+        const resp = await fetch(url, { headers: getHeaders(true) });
+        if (!resp.ok) {
+          throw new Error(`HTTP ${resp.status}`);
+        }
+        const data = await resp.json();
+        const runs = data.workflow_runs || [];
+        lastUpdated.textContent = `Atualizado às ${new Date().toLocaleTimeString("pt-BR")}`;
+
+        if (runs.length === 0) {
+          runList.innerHTML = '<div class="hint">Nenhuma execução registrada ainda.</div>';
+          return runs;
+        }
+
+        runList.innerHTML = runs.map((r) => {
+          const b = badgeInfo(r);
+          return `
+            <div class="run-item">
+              <div class="run-meta">
+                <div class="run-title">Execução #${r.run_number} (${r.event})</div>
+                <div class="run-sub">Iniciada em ${formatDate(r.created_at)} &bull; Branch ${r.head_branch}</div>
+              </div>
+              <div class="run-right">
+                <span class="badge ${b.cls}">${b.label}</span>
+                <a href="${r.html_url}" target="_blank" rel="noopener">Abrir logs &rarr;</a>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return runs;
+      } catch (err) {
+        runList.innerHTML = `<div class="hint">Não foi possível carregar o histórico (${err.message}).</div>`;
+        return [];
+      }
+    }
+
+    function startPolling() {
+      if (pollTimer) clearInterval(pollTimer);
+      let checks = 0;
+      pollTimer = setInterval(async () => {
+        checks++;
+        const runs = await fetchRuns();
+        const latest = runs[0];
+        if (latest && latest.status === "completed") {
+          clearInterval(pollTimer);
+          pollTimer = null;
+          if (latest.conclusion === "success") {
+            showStatus(
+              `Execução #${latest.run_number} concluída com sucesso! <a href="${latest.html_url}" target="_blank" rel="noopener" style="color:#93c5fd;">Ver resumo no GitHub Actions &rarr;</a>`,
+              "success"
+            );
+          } else {
+            showStatus(
+              `Execução #${latest.run_number} finalizou com status <strong>${latest.conclusion}</strong>. <a href="${latest.html_url}" target="_blank" rel="noopener" style="color:#fca5a5;">Verificar logs &rarr;</a>`,
+              "error"
+            );
+          }
+        } else if (checks >= 30) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+      }, 6000);
+    }
+
+    dispatchForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const tok = tokenInput.value.trim();
+      if (!tok) {
+        showStatus("Informe seu Personal Access Token do GitHub antes de executar o workflow.", "error");
+        tokenInput.focus();
+        return;
+      }
+
+      if (rememberToken.checked) {
+        localStorage.setItem(TOKEN_KEY, tok);
+      } else {
+        localStorage.removeItem(TOKEN_KEY);
+      }
+
+      runBtn.disabled = true;
+      showStatus("Disparando workflow no GitHub Actions...", "info");
+
+      const payload = {
+        ref: REF,
+        inputs: {
+          recipient_email: document.getElementById("recipientEmail").value.trim(),
+          days_back: document.getElementById("daysBack").value,
+          max_jobs: String(document.getElementById("maxJobs").value || "15"),
+          extra_keywords: document.getElementById("extraKeywords").value.trim(),
+          dry_run: document.getElementById("dryRun").checked
+        }
+      };
+
+      try {
+        const url = `https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/${WORKFLOW_FILE}/dispatches`;
+        const resp = await fetch(url, {
+          method: "POST",
+          headers: {
+            ...getHeaders(true),
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (resp.status === 204) {
+          showStatus(
+            "Workflow disparado com sucesso! Acompanhando o status automaticamente abaixo...",
+            "success"
+          );
+          setTimeout(() => {
+            fetchRuns();
+            startPolling();
+          }, 2500);
+        } else {
+          const errText = await resp.text();
+          let detail = `HTTP ${resp.status}`;
+          try {
+            const parsed = JSON.parse(errText);
+            if (parsed.message) detail += ` — ${parsed.message}`;
+          } catch {}
+          showStatus(
+            `Falha ao disparar o workflow (${detail}). Verifique se o token possui permissão <code>Actions: Read and write</code> no repositório <code>${OWNER}/${REPO}</code>.`,
+            "error"
+          );
+        }
+      } catch (err) {
+        showStatus(`Erro de rede ao contatar o GitHub: ${err.message}`, "error");
+      } finally {
+        runBtn.disabled = false;
+      }
+    });
+
+    refreshBtn.addEventListener("click", fetchRuns);
+
+    // Carregar execuções ao abrir a página
+    fetchRuns();
+  </script>
+</body>
+</html>

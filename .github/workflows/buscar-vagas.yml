@@ -1,0 +1,60 @@
+name: Buscar Vagas e Enviar E-mail
+
+on:
+  workflow_dispatch:
+    inputs:
+      recipient_email:
+        description: "E-mail de destino"
+        required: true
+        default: "henriquebrisola@gmail.com"
+        type: string
+      days_back:
+        description: "Período de busca (dias)"
+        required: true
+        default: "30"
+        type: choice
+        options:
+          - "7"
+          - "15"
+          - "30"
+      max_jobs:
+        description: "Quantidade máxima de vagas no e-mail"
+        required: true
+        default: "15"
+        type: string
+      extra_keywords:
+        description: "Palavras-chave extras (separadas por vírgula, opcional)"
+        required: false
+        default: ""
+        type: string
+      dry_run:
+        description: "Modo teste (buscar vagas sem enviar e-mail)"
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  buscar-e-enviar:
+    name: Buscar vagas e enviar por SMTP
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Executar busca de vagas e envio de e-mail
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          RECIPIENT_EMAIL: ${{ inputs.recipient_email }}
+          DAYS_BACK: ${{ inputs.days_back }}
+          MAX_JOBS: ${{ inputs.max_jobs }}
+          EXTRA_KEYWORDS: ${{ inputs.extra_keywords }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: python scripts/buscar_vagas.py
